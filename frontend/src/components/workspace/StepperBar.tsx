@@ -35,7 +35,7 @@ export function StepperBar({
   };
 
   return (
-    <div className="mb-6 flex flex-col gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="no-print mb-6 flex flex-col gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
       <ol className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
         {STEPS.map((step) => {
           const active = step.id === activeStep;

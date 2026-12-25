@@ -1,18 +1,40 @@
 "use client";
 
-import { ArrowLeft, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
-import { IndustrialButton } from "@/components/ui/IndustrialButton";
+import {
+  StepArchitect,
+  type SynthesisConfig,
+} from "@/components/workspace/StepArchitect";
 import { StepDiscovery } from "@/components/workspace/StepDiscovery";
+import { StepExport } from "@/components/workspace/StepExport";
 import { StepIntake } from "@/components/workspace/StepIntake";
 import { StepperBar } from "@/components/workspace/StepperBar";
-import { fetchPresets, resolveBrief, verifyBrief } from "@/lib/api";
+import {
+  fetchPresets,
+  resolveBrief,
+  synthesizeProposal,
+  verifyBrief,
+} from "@/lib/api";
 import {
   FALLBACK_PRESETS,
   SESSION_STORAGE_KEY,
   type WorkspaceSession,
 } from "@/lib/workspaceUtils";
-import type { PresetScenario, ProjectLens, VerifyResponse } from "@/types/brief";
+import type {
+  ArchitectureProposal,
+  PresetScenario,
+  ProjectLens,
+  VerifyResponse,
+} from "@/types/brief";
+
+const DEFAULT_CONFIG: SynthesisConfig = {
+  project_name: "Client Platform v1",
+  client_industry: "SaaS",
+  preferred_cloud: "AWS",
+  concurrency_tier: "Medium (1k - 10k DAU)",
+  target_timeline_weeks: 8,
+  compliance_tags: [],
+};
 
 export default function WorkspacePage() {
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
@@ -22,9 +44,14 @@ export default function WorkspacePage() {
   const [analysis, setAnalysis] = useState<VerifyResponse | null>(null);
   const [proceedWithAssumptions, setProceedWithAssumptions] = useState(false);
 
+  const [synthConfig, setSynthConfig] = useState<SynthesisConfig>(DEFAULT_CONFIG);
+  const [proposal, setProposal] = useState<ArchitectureProposal | null>(null);
+
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResolving, setIsResolving] = useState(false);
+  const [isSynthesizing, setIsSynthesizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [synthError, setSynthError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   // Restore session from localStorage and fetch presets from backend
@@ -36,10 +63,17 @@ export default function WorkspacePage() {
         if (parsed.rawText) setRawText(parsed.rawText);
         if (parsed.projectLens) setProjectLens(parsed.projectLens);
         if (parsed.analysis) setAnalysis(parsed.analysis);
+        if (parsed.proposal) setProposal(parsed.proposal);
         if (typeof parsed.proceedWithAssumptions === "boolean") {
           setProceedWithAssumptions(parsed.proceedWithAssumptions);
         }
-        if (parsed.activeStep && (parsed.activeStep === 1 || (parsed.activeStep === 2 && parsed.analysis))) {
+        if (
+          parsed.activeStep &&
+          (parsed.activeStep === 1 ||
+            (parsed.activeStep === 2 && parsed.analysis) ||
+            (parsed.activeStep === 3 && parsed.analysis) ||
+            (parsed.activeStep === 4 && parsed.proposal))
+        ) {
           setActiveStep(parsed.activeStep);
         }
       }
@@ -69,13 +103,22 @@ export default function WorkspacePage() {
       projectLens,
       analysis,
       proceedWithAssumptions,
+      proposal,
     };
     try {
       window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     } catch {
       // ignore quota errors
     }
-  }, [hydrated, activeStep, rawText, projectLens, analysis, proceedWithAssumptions]);
+  }, [
+    hydrated,
+    activeStep,
+    rawText,
+    projectLens,
+    analysis,
+    proceedWithAssumptions,
+    proposal,
+  ]);
 
   const handleVerify = async () => {
     setError(null);
@@ -83,6 +126,7 @@ export default function WorkspacePage() {
     try {
       const res = await verifyBrief(rawText, projectLens);
       setAnalysis(res);
+      setProposal(null);
       setProceedWithAssumptions(false);
       setActiveStep(2);
     } catch (err) {
@@ -108,7 +152,9 @@ export default function WorkspacePage() {
       setAnalysis(updated);
       setRawText(updated.raw_text);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to apply inline resolution.");
+      setError(
+        err instanceof Error ? err.message : "Failed to apply inline resolution."
+      );
     } finally {
       setIsResolving(false);
     }
@@ -126,9 +172,38 @@ export default function WorkspacePage() {
       setAnalysis(updated);
       setRawText(updated.raw_text);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to merge client reply.");
+      setError(
+        err instanceof Error ? err.message : "Failed to merge client reply."
+      );
     } finally {
       setIsResolving(false);
+    }
+  };
+
+  const handleSynthesize = async () => {
+    if (!analysis) return;
+    setSynthError(null);
+    setIsSynthesizing(true);
+    try {
+      const res = await synthesizeProposal({
+        project_name: synthConfig.project_name.trim(),
+        client_industry: synthConfig.client_industry,
+        vision_description: analysis.raw_text.slice(0, 12000),
+        project_lens: projectLens,
+        verified_analysis: analysis,
+        proceed_with_assumptions: proceedWithAssumptions,
+        concurrency_tier: synthConfig.concurrency_tier,
+        preferred_cloud: synthConfig.preferred_cloud,
+        target_timeline_weeks: synthConfig.target_timeline_weeks,
+        compliance_tags: synthConfig.compliance_tags,
+      });
+      setProposal(res);
+    } catch (err) {
+      setSynthError(
+        err instanceof Error ? err.message : "Failed to synthesize architecture."
+      );
+    } finally {
+      setIsSynthesizing(false);
     }
   };
 
@@ -137,8 +212,11 @@ export default function WorkspacePage() {
     setRawText("");
     setProjectLens("Auto");
     setAnalysis(null);
+    setProposal(null);
+    setSynthConfig(DEFAULT_CONFIG);
     setProceedWithAssumptions(false);
     setError(null);
+    setSynthError(null);
     try {
       window.localStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
@@ -156,7 +234,7 @@ export default function WorkspacePage() {
         activeStep={activeStep}
         canAccessStep2={Boolean(analysis)}
         canAccessStep3={canAccessStep3}
-        canAccessStep4={false}
+        canAccessStep4={Boolean(proposal)}
         onSelectStep={setActiveStep}
         onReset={handleReset}
       />
@@ -187,32 +265,27 @@ export default function WorkspacePage() {
       )}
 
       {activeStep === 3 && analysis && (
-        <div className="rounded-lg border border-[#CBD5E1] bg-white p-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]">
-              <Layers className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="text-lg font-semibold text-[#0F172A]">
-                Step 3: Architecture, Sprints &amp; SOW Export — Phase 3 Next
-              </h1>
-              <p className="font-mono text-xs text-[#64748B]">
-                Scope Gate cleared ({analysis.readiness_score}% readiness). Ready for Mermaid diagram, Scope Contract, cost tables &amp; Print/PDF export.
-              </p>
-            </div>
-          </div>
-          <div className="mt-6">
-            <IndustrialButton
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setActiveStep(2)}
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Back to Discovery Gate</span>
-            </IndustrialButton>
-          </div>
-        </div>
+        <StepArchitect
+          config={synthConfig}
+          proposal={proposal}
+          isSynthesizing={isSynthesizing}
+          error={synthError}
+          onChangeConfig={setSynthConfig}
+          onUpdateExecutiveSummary={(summary) =>
+            setProposal((prev) =>
+              prev ? { ...prev, executive_summary: summary } : prev
+            )
+          }
+          onSynthesize={handleSynthesize}
+          onContinueToExport={() => setActiveStep(4)}
+        />
+      )}
+
+      {activeStep === 4 && proposal && (
+        <StepExport
+          proposal={proposal}
+          onBackToArchitect={() => setActiveStep(3)}
+        />
       )}
     </div>
   );

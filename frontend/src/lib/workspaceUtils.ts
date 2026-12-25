@@ -1,4 +1,5 @@
 import type {
+  ArchitectureProposal,
   ClientQuestion,
   PresetScenario,
   ProjectLens,
@@ -125,4 +126,5 @@ export interface WorkspaceSession {
   projectLens: ProjectLens;
   analysis: VerifyResponse | null;
   proceedWithAssumptions: boolean;
+  proposal?: ArchitectureProposal | null;
 }
