@@ -63,6 +63,25 @@ npm run dev
 
 ---
 
+## Documentation
+
+- [Product Requirements (PRD.md)](./PRD.md)
+- [Master Engineering Plan (MASTER_PLAN.md)](./MASTER_PLAN.md)
+- [System Architecture (docs/ARCHITECTURE.md)](./docs/ARCHITECTURE.md)
+- [REST API Reference (docs/API.md)](./docs/API.md)
+
+---
+
+## Project Status
+
+- **Phase 1 (FastAPI Backend + `pytest`):** Complete (`15/15` passing)
+- **Phase 2 (Next.js 15 Intake + Split-Pane Discovery Gate):** Complete (`4/4` `vitest` passing)
+- **Phase 3 (Mermaid Architecture, Scope Contract, Cost & Print/PDF SOW):** Complete
+- **Phase 4 (16-Case Golden Dataset `evals/`, Docker, Docs):** Complete (`16/16` passing)
+- **Pending:** Live deployment (Frontend on Vercel + Backend on AWS EC2 Free Tier)
+
+---
+
 ## Deployment Guide (GitHub → Vercel + Free AWS EC2)
 
 1. **Frontend on Vercel:** Import `TANMAY4806w/brief-to-build`, set **Root Directory** to `frontend`, and configure `NEXT_PUBLIC_API_URL` to your deployed backend URL.
