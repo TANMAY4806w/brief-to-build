@@ -94,6 +94,19 @@ npm run dev
 
 ---
 
+## Screenshots
+
+### 1. SaaS Overview & Interactive 4-Step Pipeline
+![BriefToBuild Homepage](./docs/screenshots/01-homepage.png)
+
+### 2. Zero-Assumption Discovery Gate (Split-Pane Quote-Lock & Readiness Gauge)
+![BriefToBuild Discovery Gate](./docs/screenshots/02-discovery-gate.png)
+
+### 3. Client-Ready SOW Export (Scope Contract, Mermaid Topology & Payment Schedule)
+![BriefToBuild SOW Export](./docs/screenshots/03-sow-export.png)
+
+---
+
 ## Deployment Guide (GitHub → Vercel + Free AWS EC2)
 
 1. **Backend on Free AWS EC2 (`t3.micro`, `ap-south-1`):**
