@@ -79,16 +79,18 @@ npm run dev
 - **Phase 3 (Mermaid Architecture, Scope Contract, Cost & Print/PDF SOW):** Complete
 - **Phase 4 (16-Case Golden Dataset `evals/`, Docker, Docs):** Complete (`16/16` passing)
 - **Backend Deployment (AWS EC2 `ap-south-1`):** **Live** (`https://13-203-212-70.sslip.io/docs`)
-- **Pending:** Deploy `frontend/` to **Vercel** (`NEXT_PUBLIC_API_URL=https://13-203-212-70.sslip.io`)
+- **Frontend Deployment (Vercel):** **Live** (`https://brief-to-build-liart.vercel.app`)
 
 ---
 
 ## Live Deployment
 
-- **Backend API (AWS EC2 + Docker + Caddy HTTPS):** `https://13-203-212-70.sslip.io`
-- **Swagger UI:** `https://13-203-212-70.sslip.io/docs`
-- **ReDoc API Reference:** `https://13-203-212-70.sslip.io/redoc`
-- **Health Endpoint:** `https://13-203-212-70.sslip.io/api/health`
+- **Live Web App (Vercel):** https://brief-to-build-liart.vercel.app
+- **Workspace (4-Step SaaS Pipeline):** https://brief-to-build-liart.vercel.app/workspace
+- **Backend API (AWS EC2 + Docker + Caddy HTTPS):** https://13-203-212-70.sslip.io
+- **Swagger UI:** https://13-203-212-70.sslip.io/docs
+- **ReDoc API Reference:** https://13-203-212-70.sslip.io/redoc
+- **Health Endpoint:** https://13-203-212-70.sslip.io/api/health
 
 ---
 

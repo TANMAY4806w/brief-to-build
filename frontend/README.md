@@ -2,6 +2,8 @@
 
 Industrial B2B SaaS frontend for **BriefToBuild** built with Next.js 15 (App Router), TypeScript, Tailwind CSS, `motion/react`, and `mermaid`.
 
+- **Live Production URL:** https://brief-to-build-liart.vercel.app
+
 ## Routes
 - `/` — SaaS Overview Homepage (interactive 4-step `PipelinePreview`, capabilities, comparison table)
 - `/about` — System Architecture & Zero-Assumption Guardrails

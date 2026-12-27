@@ -1,8 +1,8 @@
 # BriefToBuild — System Architecture
 
 BriefToBuild follows a **Decoupled Two-Tier Architecture inside a Monorepo**:
-- **Frontend (`frontend/`):** Next.js 15 (App Router) + TypeScript + Tailwind CSS + Motion + Mermaid.js
-- **Backend (`backend/`):** Modular Monolith in FastAPI + Python 3.11+ + Pydantic v2
+- **Frontend (`frontend/`):** Next.js 15 (App Router) + TypeScript + Tailwind CSS + Motion + Mermaid.js (Deployed on Vercel: https://brief-to-build-liart.vercel.app)
+- **Backend (`backend/`):** Modular Monolith in FastAPI + Python 3.11+ + Pydantic v2 (Deployed on AWS EC2: https://13-203-212-70.sslip.io)
 
 ---
 
