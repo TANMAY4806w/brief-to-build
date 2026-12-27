@@ -87,6 +87,7 @@ npm run dev
 
 - **Live Web App (Vercel):** https://brief-to-build-liart.vercel.app
 - **Workspace (4-Step SaaS Pipeline):** https://brief-to-build-liart.vercel.app/workspace
+- **Product Demo Video (1080p MP4 — GitHub Release):** https://github.com/TANMAY4806w/brief-to-build/releases/tag/v1.0.0
 - **Backend API (AWS EC2 + Docker + Caddy HTTPS):** https://13-203-212-70.sslip.io
 - **Swagger UI:** https://13-203-212-70.sslip.io/docs
 - **ReDoc API Reference:** https://13-203-212-70.sslip.io/redoc
