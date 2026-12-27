@@ -22,5 +22,5 @@ flowchart TD
 
 ## Why Modular Monolith for the Backend?
 - **Zero network hops:** Passing validated Pydantic v2 contracts between the Provenance Gate and the 5 synthesis agents happens in-memory in milliseconds.
-- **Simple free-tier deployment:** Runs as a single Docker container (`backend/Dockerfile`) on AWS EC2 Free Tier or Render.
+- **Simple free-tier deployment:** Deployed as a single Docker container (`backend/Dockerfile`) on **AWS EC2 Free Tier (`t3.micro`, `ap-south-1`)** behind **Caddy** automatic HTTPS (`https://13-203-212-70.sslip.io`).
 - **Clean boundaries:** `api/`, `core/`, `agents/`, `services/`, and `schemas/` are strictly decoupled for independent unit testing (`pytest`).

@@ -78,11 +78,25 @@ npm run dev
 - **Phase 2 (Next.js 15 Intake + Split-Pane Discovery Gate):** Complete (`4/4` `vitest` passing)
 - **Phase 3 (Mermaid Architecture, Scope Contract, Cost & Print/PDF SOW):** Complete
 - **Phase 4 (16-Case Golden Dataset `evals/`, Docker, Docs):** Complete (`16/16` passing)
-- **Pending:** Live deployment (Frontend on Vercel + Backend on AWS EC2 Free Tier)
+- **Backend Deployment (AWS EC2 `ap-south-1`):** **Live** (`https://13-203-212-70.sslip.io/docs`)
+- **Pending:** Deploy `frontend/` to **Vercel** (`NEXT_PUBLIC_API_URL=https://13-203-212-70.sslip.io`)
+
+---
+
+## Live Deployment
+
+- **Backend API (AWS EC2 + Docker + Caddy HTTPS):** `https://13-203-212-70.sslip.io`
+- **Swagger UI:** `https://13-203-212-70.sslip.io/docs`
+- **ReDoc API Reference:** `https://13-203-212-70.sslip.io/redoc`
+- **Health Endpoint:** `https://13-203-212-70.sslip.io/api/health`
 
 ---
 
 ## Deployment Guide (GitHub → Vercel + Free AWS EC2)
 
-1. **Frontend on Vercel:** Import `TANMAY4806w/brief-to-build`, set **Root Directory** to `frontend`, and configure `NEXT_PUBLIC_API_URL` to your deployed backend URL.
-2. **Backend on Free AWS EC2 (`t2.micro` / `t3.micro`):** Build and run `backend/Dockerfile` (`docker build -t brieftobuild-api ./backend && docker run -p 8000:8000 --env-file .env brieftobuild-api`) behind Nginx/Caddy with HTTPS.
+1. **Backend on Free AWS EC2 (`t3.micro`, `ap-south-1`):**
+   - Runs `backend/Dockerfile` (`python:3.12-slim` + Uvicorn on port `8000`) via `docker compose up -d --build`.
+   - **Caddy** reverse proxy (`sslip.io`) terminates automatic Let's Encrypt HTTPS on port `443` → `127.0.0.1:8000`.
+   - Configured with a 1 GB swapfile (`/swapfile`) for `t3.micro` memory stability.
+2. **Frontend on Vercel:**
+   - Import `TANMAY4806w/brief-to-build`, set **Root Directory** to `frontend`, and set `NEXT_PUBLIC_API_URL=https://13-203-212-70.sslip.io`.
