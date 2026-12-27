@@ -38,7 +38,7 @@ def _call_gemini(system_prompt: str, user_prompt: str) -> str:
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=f"{system_prompt}\n\n{user_prompt}",
         config=types.GenerateContentConfig(
             response_mime_type="application/json",

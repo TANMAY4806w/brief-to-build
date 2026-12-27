@@ -1,0 +1,68 @@
+name: BriefToBuild CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-pytest:
+    name: Backend Pytest & Golden Evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Run pytest suite
+        working-directory: backend
+        run: python -m pytest -v
+      - name: Run 16-case Golden Dataset evals
+        run: python evals/run_evals.py
+
+  frontend-ci:
+    name: Frontend Vitest & Next.js Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Run Vitest unit tests
+        working-directory: frontend
+        run: npx vitest run
+      - name: Build Next.js app
+        working-directory: frontend
+        run: npm run build
+
+  deploy-ec2:
+    name: Deploy Backend to AWS EC2
+    needs: [backend-pytest, frontend-ci]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH to EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            REPO_DIR=$(dirname $(sudo docker inspect brieftobuild-api --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' 2>/dev/null || echo "$HOME/brief-to-build/backend"))
+            cd "$REPO_DIR"
+            git pull origin main
+            cd backend
+            sudo docker compose up -d --build
+            sleep 4
+            curl -sf http://127.0.0.1:8000/api/health
